@@ -1,0 +1,127 @@
+DRAGOfarmacia – versione offline indipendente
+=============================================
+
+Contenuto della cartella
+- index.html            l'app completa (dati iniziali della check list già inclusi)
+- manifest.webmanifest  nome e icona per installarla sul telefono
+- sw.js                 permette all'app di aprirsi anche senza rete
+- icon-192.png, icon-512.png  icone
+- zxing.min.js          lettura dei codici Data Matrix
+- tesseract.min.js, worker.min.js, tesseract-core-*.wasm.js, eng.traineddata.gz
+                        lettura della scritta (lotto e scadenza) senza internet
+- invio-email-script.gs script da incollare in Google Apps Script: invio automatico
+                        delle email e dati condivisi tra telefoni (parti 5 e 6).
+                        NON serve caricarlo su GitHub.
+
+I dati restano SOLO sul telefono che usa l'app.
+Fate un backup regolare: Strumenti → Backup → Esporta backup.
+Lo stesso file si reimporta (Importa backup) su un altro telefono.
+
+
+1. METTERLA ONLINE UNA VOLTA (serve per installarla e usarla offline)
+---------------------------------------------------------------------
+Tutti i file (sono 12, nessuna sottocartella; lo script .gs non serve) vanno messi su un indirizzo web https. Modo più semplice:
+
+  Netlify Drop (gratuito, senza programmare)
+  a) Dal computer apri https://app.netlify.com/drop
+  b) Trascina nella pagina la cartella "DRAGOfarmacia offline" (decompressa)
+  c) Ti dà un indirizzo tipo https://nome-casuale.netlify.app
+     (creando un account gratuito l'indirizzo resta attivo e si può rinominare)
+
+  In alternativa: GitHub Pages, oppure l'intranet / il server web dell'ospedale:
+  basta copiare i 5 file in una cartella pubblicata in https.
+
+Nota: chiunque abbia l'indirizzo può aprire l'app, ma i dati di ognuno restano
+sul suo telefono: sul server ci sono solo i file dell'app, nessun dato.
+
+
+2. INSTALLARLA SUL TELEFONO
+---------------------------
+  Android (Chrome): apri l'indirizzo → menu ⋮ → "Installa app" o "Aggiungi a schermata Home"
+  iPhone (Safari):  apri l'indirizzo → Condividi → "Aggiungi a schermata Home" → Aggiungi
+                    (usa Safari: da altri browser su iPhone l'installazione può non funzionare)
+                    PDF e backup si aprono nel menu Condividi: scegli "Salva su File", Mail o WhatsApp.
+
+Dopo la prima apertura con la rete, l'app si apre e funziona anche offline.
+
+
+3. COSA FUNZIONA OFFLINE
+------------------------
+- Zaino, magazzino, carico/scarico per lotto e scadenza, ripristino zaino
+- Richiesta farmacia automatica sotto scorta minima, con PDF
+- Registro stupefacenti (operatore + testimone) con PDF
+- Ricerca e blocco lotti, inventario a rotazione, scorte suggerite,
+  rapporto scadenze e sprechi
+- Lettura con la fotocamera, anche senza rete, su iPhone e Android:
+  codice Data Matrix oppure la scritta stampata con lotto e scadenza
+
+Non presenti rispetto alla versione su Claude: archivio condiviso tra più persone,
+lettura dell'etichetta scritta, avvisi ad app chiusa.
+
+
+4. AGGIORNAMENTI
+----------------
+Per aggiornare l'app basta sostituire i file sul server: i dati sul telefono restano.
+Fate comunque un backup prima di ogni aggiornamento.
+
+
+5. INVIO AUTOMATICO DELLE EMAIL (con PDF allegato)
+---------------------------------------------------
+IMPORTANTE: per DRAGOfarmacia create un progetto Google Apps Script NUOVO,
+separato da quello di HemsFarmacia (Grifo 1), anche con lo stesso account.
+
+Il telefono da solo non può spedire email. Lo fa per l'app un piccolo servizio
+gratuito sul vostro account Google (meglio un account del servizio, es. drago@gmail.com):
+le email partiranno da quell'indirizzo. Si prepara una volta sola, dal computer.
+
+  a) Apri https://script.google.com con l'account Google che deve spedire
+     → "Nuovo progetto".
+  b) Cancella il testo che c'è e incolla tutto il file invio-email-script.gs.
+     Nella riga  const CHIAVE = 'cambia-questa-chiave';  scrivi una parola
+     segreta vostra tra gli apici (es. 'Drago-farmacia-2027'). Salva (icona dischetto).
+  c) In alto scegli la funzione "autorizza" → Esegui → concedi i permessi
+     (Google avvisa che l'app non è verificata: "Avanzate" → "Vai a … (non sicuro)" → Consenti.
+     È normale: lo script è vostro).
+  d) "Esegui il deployment" → "Nuovo deployment" → tipo "App web":
+        Esegui come:      Me
+        Chi ha accesso:   Chiunque
+     → Esegui il deployment → copia l'"URL dell'app web" (finisce con /exec).
+  e) Nell'app: Strumenti → Impostazioni → Collegamento Google:
+     incolla l'URL e la stessa parola segreta → "Prova invio"
+     (arriva una email di prova all'indirizzo preferito ★) → "Salva impostazioni".
+
+Da quel momento, quando premi OK nella Richiesta farmacia con un'email scelta
+in "Invia per email a", il PDF parte da solo già allegato.
+Senza rete la email resta "in attesa di invio" e parte da sola quando torna la connessione.
+Limite di Google: circa 100 email al giorno con un account gratuito.
+Se cambiate lo script, fate "Gestisci deployment" → modifica → "Nuova versione" (l'URL resta lo stesso).
+Su ogni telefono vanno inseriti URL e parola segreta (oppure passate un backup).
+
+
+6. DATI CONDIVISI TRA PIÙ TELEFONI
+----------------------------------
+Usa lo stesso script della parte 5: se lo avete già, aggiornatelo con il file
+nuovo (incolla tutto al posto del vecchio, rimetti la vostra CHIAVE, salva,
+esegui di nuovo "autorizza" per dare il permesso ai Fogli Google, poi
+"Gestisci deployment" → matita → Versione: "Nuova versione" → Esegui il deployment).
+L'indirizzo /exec resta lo stesso.
+
+  a) Sul telefono con i dati "buoni" (il principale):
+     Strumenti → Impostazioni → Collegamento Google: indirizzo e parola segreta
+     → "Collega questo telefono". Il foglio è vuoto: l'app invia tutti i suoi dati.
+     Nel vostro Google Drive compare il foglio "DRAGOfarmacia – dati condivisi":
+     non modificatelo e non cancellatelo.
+  b) Su ogni altro telefono: installa l'app, stesso indirizzo e stessa parola segreta
+     → "Collega questo telefono" → "Usa i dati condivisi".
+     (Così i dati di quel telefono vengono sostituiti da quelli condivisi.)
+
+Da quel momento ogni carico, scarico, richiesta o modifica passa agli altri
+telefoni entro circa un minuto, quando c'è rete. Senza rete si lavora lo stesso:
+le modifiche restano in attesa e partono da sole appena torna la connessione.
+In alto l'app mostra "dati condivisi · allineati ..." e quante modifiche sono in attesa.
+"Sincronizza ora" forza l'allineamento.
+
+Se due telefoni modificano lo stesso articolo mentre sono senza rete, vale la
+modifica fatta per ultima. I movimenti non si perdono mai: ognuno è un dato a sé.
+Il collegamento all'indirizzo e la parola segreta restano su ogni telefono e non
+vengono condivisi. Il backup resta utile: fatelo ogni tanto da un telefono.
